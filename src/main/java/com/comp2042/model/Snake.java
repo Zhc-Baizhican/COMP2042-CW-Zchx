@@ -11,6 +11,14 @@ import javafx.scene.image.ImageView;
 import java.awt.*;
 import java.util.ArrayList;
 
+/**
+ * The snake: where its head and body are, how a step moves it, and every rule
+ * that can end the run for it — walls, its own body and obstacles.
+ *
+ * <p>The collision rules live here rather than in the controller because each
+ * difficulty and several hacks change them, and this is the only class that
+ * knows the snake's coordinates.</p>
+ */
 public class Snake {
     private boolean dead = false;
     private final Point head = new Point();

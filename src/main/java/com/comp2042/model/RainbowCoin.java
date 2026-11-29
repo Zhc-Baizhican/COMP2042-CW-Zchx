@@ -2,6 +2,10 @@ package com.comp2042.model;
 
 import javafx.scene.image.Image;
 
+/**
+ * A coin that speeds the game up for a while. The bonus is added to the
+ * difficulty speed, and the hacks' own speed multiplier still applies.
+ */
 public class RainbowCoin extends Coin {
     private Image image = new Image("resources/views/res/rainbowcoin.png");
 

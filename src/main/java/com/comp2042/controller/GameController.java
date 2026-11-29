@@ -37,6 +37,14 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Runs one game: the animation loop, input, scoring, the run clock and the
+ * hand-over to the history and the badges when the run ends.
+ *
+ * <p>The controller owns no drawing code and no game rules of its own. It asks
+ * {@link Game} and {@link Snake} what happened, and tells {@link GameView} what
+ * to show, which is what keeps the rules testable without a window.</p>
+ */
 public class GameController {
 
     private static final int RESPAWN_PENALTY = 30;

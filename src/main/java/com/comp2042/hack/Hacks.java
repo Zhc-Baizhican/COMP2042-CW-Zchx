@@ -6,7 +6,8 @@ import java.util.Set;
 /**
  * Which {@link Hack} entries are switched on.
  *
- * <p>Kept separate from {@link Settings} because hacks are a gameplay mode
+ * <p>Kept separate from {@link com.comp2042.settings.Settings} because hacks are
+ * a gameplay mode
  * rather than a preference, but persisted in the same file so a chosen set
  * survives a restart.</p>
  */

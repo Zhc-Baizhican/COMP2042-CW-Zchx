@@ -48,6 +48,15 @@ import java.util.List;
 
 import javax.imageio.ImageIO;
 
+/**
+ * Draws a run and owns the on-screen furniture: the board, the score and the
+ * clock painted on the canvas, the status panel with its intro, the badge cards
+ * and the start prompt.
+ *
+ * <p>Everything is positioned from {@link BoardGeometry} in grid cells rather
+ * than from the layout, because the playfield can be the whole screen while the
+ * board stays twenty cells across.</p>
+ */
 public class GameView {
 
     public Canvas gridCanvas;

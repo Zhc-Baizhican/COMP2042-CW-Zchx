@@ -12,6 +12,13 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * The set of blocked cells that the snake dies on.
+ *
+ * <p>Placement works from a precomputed list of free cells rather than retrying
+ * random coordinates, because the original retry loop could spin forever once
+ * the board was nearly full.</p>
+ */
 public class Obstacle {
     private static final int MAX_OBSTACLES = 50;
 

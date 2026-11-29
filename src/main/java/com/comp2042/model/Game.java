@@ -4,6 +4,15 @@ import com.comp2042.settings.Settings;
 
 import javafx.scene.paint.Color;
 
+/**
+ * The rules of one run that do not belong to the snake: board size, difficulty,
+ * speed, score, the win condition and the colours.
+ *
+ * <p>A difficulty is a single character, resolved once in the constructor, so
+ * nothing downstream has to ask "which mode is this" more than necessary. The
+ * endless preset is expressed as an unreachable target score, which leaves
+ * filling the board as its only win condition.</p>
+ */
 public class Game {
     private static final double EASY_SPEED = 5.0;
     private static final double NORMAL_SPEED = 8.5;
