@@ -70,34 +70,74 @@ and their presets, the run history and the achievements — 68 tests in total.
 
 ## 3. Implemented and Working Properly
 
-- Arrow-key controlled snake with self-collision and wall-collision detection
-- Five coin types with distinct effects: normal, gold (+15 points), silver (adds obstacles, hard mode only), blue (fearless of borders), rainbow (speed-up)
-- Obstacles that the snake must avoid
-- Score and run time painted on the board itself, so they stay pinned to the playfield whatever the window size
-- Coin sound effect played on pickup
-- Pause menu on `Escape` with Resume / Restart / Main menu, restart (`TAB`), fullscreen toggle (`+` / `-`)
-- Game over and level complete panels showing the final score and the restart keys
-- Main menu with logo, Start, Settings and Quit; Start opens a separate difficulty page instead of hiding the choice behind one cycling button
-- Three difficulties on that page, each with a one-line description: Easy is slower, the walls stop the snake instead of killing it, coins spawn near the snake and one automatic respawn is granted (-30 points); Normal moves faster with deadly walls; Hard is the fastest and is the only mode that spawns the obstacle-adding silver coin
-- Single application window: the menu, the game and the settings screen are scenes swapped inside one stage, so there is one taskbar entry and one fullscreen state
-- Settings screen: sound on/off, volume slider, five snake colour presets, a day / night theme, three window sizes and rebindable keys, saved to `~/.comp2042/settings.properties` and restored on the next launch
-- One fixed square window for every screen: the size setting (480 / 600 / 760 px) applies to the whole application, and the board scales its cell size to fit, so navigating never resizes the window
-- Night theme recolours the menu, the board and the obstacles, so obstacles stay visible
-- A run is won by reaching the difficulty's target score: Easy 100, Normal 200, Hard 250. The HUD shows progress as `Score: 45 / 200`
-- Endless is the fourth choice on that page: no score target, the classic game that is won only by filling the whole board
-- History screen listing finished runs newest first, each with a picture of the final board, the mode, the score, the run time, the snake length, and the hacks that were on
-- A run clock that starts at 0:00 when the start prompt appears, pauses with the game, and freezes when the run ends
-- Game feel: a 3-2-1 countdown after the start prompt, a coin pickup ring, a screen shake when a run ends, a low thud and a bright chime for death and badges, and a best-score line per mode on the main menu
-- Badges: 15 achievements checked against every finished run, unlocked badges are marked on a dedicated screen and reported under the result of the run that earned them
+**At a glance:** 4 modes · 8 hacks · 6 presets · 15 badges · 68 tests · 37 classes in 7 packages.
+
+### 3.1 The game
+
+- Arrow-key controlled snake with self-collision, wall-collision and obstacle-collision detection
+- Five coin types with distinct effects: normal (5 points), gold (15), silver (adds obstacles, hard mode only), blue (fearless of borders), rainbow (speed bonus)
+- Four difficulty presets on their own page, each with a one-line description: Easy is slower and its walls stop the snake instead of killing it, coins spawn near the snake and one automatic respawn is granted (-30 points); Normal moves faster with deadly walls; Hard is the fastest and is the only mode that spawns the obstacle-adding silver coin; Endless has no score target and is won only by filling the whole board
+- A run is won by reaching the target score — Easy 100, Normal 200, Hard 250 — or, in Endless, by filling the board. The HUD shows progress as `Score: 45 / 200`
+- Endless is the fourth choice on that page: the classic game, no score target
+
+### 3.2 Hacks
+
+- Hack mode: a list of rule-breaking entries reachable from the difficulty page, freely combinable, saved between runs; a preset row clears the previous selection before applying
+- Eight hacks: ghost board, instant win, Midas (gold coins only), no growth, mirror keys, turbo, slow motion, and blind (the board goes dark except the head and the coin)
+- *Ghost board* lets the snake leave the board and drops coins in the transparent area around it; *Win* ends the run as a victory on the first key press
+- Six presets: clear, ghost, win, chaos (mirror + turbo + blind), rich (Midas + no growth + slow motion), and all
+
+### 3.3 Badges
+
+- 15 achievements checked against every finished run; unlocked badges are marked on a dedicated screen and reported under the result of the run that earned them
 - Four rarity tiers colour the badges from muted grey up to a glowing gold card; earned badges drop into the end-of-run panel one after another
 - One badge is secret: its name and condition stay masked as `???` until it is earned, and locked secrets are listed after the visible ones
 - Developer mode, off by default and toggled in the settings: it reveals the badge reset button, so the unlock flow can be retested without editing files
-- Every control is rebindable: click a key in the settings screen and press the new one. A key can only drive one action, and clashes are reported instead of silently overwriting
+
+### 3.4 History and timing
+
+- History screen listing finished runs newest first, each with a picture of the final board, the mode, the score, the run time, the snake length and the hacks that were on
+- A run clock that starts at 0:00 when the start prompt appears, pauses with the game and freezes when the run ends
+- A best-score line per mode on the main menu, aggregated from the history rather than stored twice
+
+### 3.5 Presentation and feel
+
+- Score and run time painted on the board itself, so they stay pinned to the playfield whatever the window size
+- A 3-2-1 countdown after the start prompt, a coin pickup ring, and a screen shake when a run ends
+- A low thud on death and a bright chime for a badge, plus the coin blip on pickup
+- Game over, won and pause share one panel that fades the grey layer in first and then pops the text on top
+- Pause menu on `Escape` with Resume / Restart / Main menu, restart (`TAB`), fullscreen toggle (`+` / `-`)
+
+### 3.6 Shell, settings and input
+
+- Single application window: menu, game and settings are scenes swapped inside one stage, so there is one taskbar entry and one fullscreen state
+- One fixed square window for every screen: the size setting (480 / 600 / 760 px) applies to the whole application and the board scales its cell size to fit, so navigating never resizes the window
+- Settings screen: sound on/off, volume slider, five snake colour presets, a day / night theme, three window sizes and rebindable keys, saved to `~/.comp2042/settings.properties` and restored on the next launch
+- Night theme recolours the menu, the board and the obstacles, so obstacles stay visible
+- Every control is rebindable: click a key in the settings screen and press the new one; a key can only drive one action, and clashes are reported instead of silently overwriting
 - On-screen hints (main menu, pause, game over) are generated from the current bindings, so they follow a rebind
-- Hack mode: a list of rule-breaking entries reachable from the difficulty page, freely combinable, saved between runs, with a preset row that clears the previous selection before applying
-- Eight hacks: ghost board, instant win, Midas (gold coins only), no growth, mirror keys, turbo, slow motion and blind (the board goes dark except the head and the coin)
-- *Ghost board* lets the snake leave the board and drops coins in the transparent area around it; *Win* ends the run as a victory on the first key press
+
+### 3.7 Where each feature lives
+
+| Feature | Main classes |
+|---|---|
+| Movement, growth, collisions | `model/Snake` (`move`, `ateCoin`, `borderControl`) |
+| Difficulty, score, win condition | `model/Game` (`getSpeed`, `gameWon`, `getWinTarget`) |
+| Board rectangle (playfield vs painted board) | `model/BoardGeometry` |
+| Coin types and spawn regions | `model/Coin` + `GoldCoin` / `SilverCoin` / `BlueCoin` / `RainbowCoin` |
+| One run: input, clock, scoring, recording | `controller/GameController` (`step`, `handle`, `recordRun`) |
+| Starting a run, ghost-board sizing | `controller/PlayMenuController` (`launchSnake`) |
+| Hacks and presets | `hack/Hack`, `hack/Hacks`, `hack/HackPreset` + the rule sites |
+| Badges and tiers | `badge/Achievement`, `badge/AchievementTier`, `badge/Achievements` |
+| History storage and screen | `run/RunHistory`, `run/RunRecord`, `controller/HistoryController` |
+| Settings, keys, sound | `settings/Settings`, `settings/KeyBindings`, `settings/Action`, `view/AudioService` |
+| Drawing, overlays, screenshots | `view/GameView` (`drawGrid`, `captureBoard`) |
+| Screens and windows | `view/ViewManager` |
+
+### 3.8 Verification
+
 - Unit tests (JUnit 5, `src/test/java`) — 68 tests covering `Game`, `Direction`, `KeyBindings`, `Hacks`, the hack presets, the run history, the achievements and the board geometry, run with `.\mvnw.cmd test`
+- Every screen and every mode was exercised by hand after each change; the defects that came out of that are listed in section 8
 
 ---
 
