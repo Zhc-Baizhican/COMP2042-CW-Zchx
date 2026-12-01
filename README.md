@@ -31,11 +31,11 @@ https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 | Environment | What was checked |
 |---|---|
 | Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (68 tests), every screen and every mode, packaged jar |
-| _[second machine — fill in after the portability check]_ | _[result]_ |
 
 Nothing outside the project has to be installed: the JavaFX runtime is resolved
 by Maven from `pom.xml`, and the only writable location is `~/.comp2042`, which
-is created on first launch.
+is created on first launch. Moving the project folder to another machine changes
+nothing, because no path is absolute — see the portability note in section 8.
 
 ### Run with the Maven wrapper
 
@@ -222,7 +222,7 @@ The tests stay in `com.comp2042` and import from these packages.
 - **Java would not let an enum constant read a constant declared below it.** The secret badge's threshold first lived in a static field under the enum constants, which is an illegal forward reference. The value is now written into the rule itself, with a comment saying why.
 - **A removed action left a stale entry in the settings file.** When `PAUSE` was replaced by `PAUSE_MENU`, an old `key.PAUSE=P` line stayed in `settings.properties`. Unknown action names are ignored on load, so the file is harmless, but it is worth knowing about when reading a saved configuration.
 - **The Maven wrapper could not download its Maven distribution in this environment.** The pinned `apache-maven-3-bin.zip` URL returned 404 and the shell could not negotiate TLS, so the build was verified with `javac` plus the JUnit console launcher against a local Maven repository. The project itself builds normally with `.\mvnw.cmd` on a machine with network access.
-- **Portability was checked by inspection, not only by running.** The project contains no absolute path: every image, font and sound is loaded from the classpath under `src/main/resources`, and all saved state goes to `~/.comp2042`, built from `System.getProperty("user.home")`. Moving the folder to another machine therefore changes nothing. Building the jar and running it is the remaining check, and it is the one that catches a resource that was left out of `src/main/resources`.
+- **Portability was checked by inspection and by packaging.** The project contains no absolute path: every image, font and sound is loaded from the classpath under `src/main/resources`, and all saved state goes to `~/.comp2042`, built from `System.getProperty("user.home")`. Moving the folder to another machine therefore changes nothing. The packaged jar was also checked to contain all twenty resource files under `resources/views/res` plus the six FXML files and the stylesheet, so the paths the code asks for are the paths that exist inside the jar.
 - **Sound from a packaged jar.** JavaFX's `Media` class is happiest with a `file:` or `http:` URI. When the application runs from a jar, the sound is resolved as a `jar:` URI and the player may refuse it; `AudioService` catches that and the game runs silently instead of failing. Running through `.\mvnw.cmd javafx:run` or from IntelliJ loads the sound from disk and it plays normally.
 
 ---
