@@ -30,7 +30,7 @@ https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 
 | Environment | What was checked |
 |---|---|
-| Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (68 tests), every screen and every mode, packaged jar |
+| Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (75 tests), every screen and every mode, packaged jar |
 
 Nothing outside the project has to be installed: the JavaFX runtime is resolved
 by Maven from `pom.xml`, and the only writable location is `~/.comp2042`, which
@@ -64,13 +64,13 @@ cd CW2026-master
 
 The suite uses JUnit 5 (Jupiter). It covers the board configuration, the
 difficulty presets, the win condition, the directions, the key map, the hacks
-and their presets, the run history and the achievements — 68 tests in total.
+and their presets, the run history and the achievements — 75 tests in total.
 
 ---
 
 ## 3. Implemented and Working Properly
 
-**At a glance:** 4 modes · 8 hacks · 6 presets · 15 badges · 68 tests · 37 classes in 7 packages.
+**At a glance:** 4 modes · 8 hacks · 6 presets · 15 badges · 75 tests · 38 classes in 7 packages.
 
 ### 3.1 The game
 
@@ -136,8 +136,32 @@ and their presets, the run history and the achievements — 68 tests in total.
 
 ### 3.8 Verification
 
-- Unit tests (JUnit 5, `src/test/java`) — 68 tests covering `Game`, `Direction`, `KeyBindings`, `Hacks`, the hack presets, the run history, the achievements and the board geometry, run with `.\mvnw.cmd test`
+- Unit tests (JUnit 5, `src/test/java`) — 75 tests covering `Game`, `Direction`, `KeyBindings`, `Hacks`, the hack presets, the run history, the achievements, the board geometry and the run clock, run with `.\mvnw.cmd test`
+- The clock arithmetic is tested through an injected nanosecond source, so paused time and freezing are checked without sleeping
 - Every screen and every mode was exercised by hand after each change; the defects that came out of that are listed in section 8
+
+### 3.9 Manual test matrix
+
+What was tried by hand, since the drawing cannot be unit tested:
+
+| Area | Scenario | Expected and observed |
+|---|---|---|
+| Start | Play, then press any key | Prompt disappears, 3-2-1 runs, the snake is released |
+| Pause | `Esc`, wait ten seconds, Resume | Board keeps its state, the clock does not advance while paused |
+| Pause menu | Restart, then Main menu | Fresh run with score 0; the menu comes back and the timer stops |
+| Death | Run into a wall on Normal | Screen shakes, thud plays, result panel fades in then pops |
+| Win | Reach the target score | `YOU WON!`, the timeline stops, the coin is not farmable |
+| Easy walls | Push into a wall | The head stops, two yellow arrows point sideways, no death |
+| Coins | Pick up each of the five types | Points and effect match the type; a ring flashes at the pickup |
+| Obstacles | Hard mode, silver coin | Obstacles appear inside the board and the snake dies on them |
+| Ghost board | Leave the board | The head is drawn on the desktop, coins also spawn outside |
+| History | Finish two runs | Newest first, picture, mode, score, time, length and hacks correct |
+| Badges | Die within five seconds | `Ouch` unlocks once, the card pops, and it stays unlocked after a restart |
+| Secret badge | Win hack on, wait fifteen seconds | `???` turns into the real name and the gold card appears |
+| Dev mode | Toggle it, open the badges screen | The reset button appears only while the mode is on |
+| Settings | Rebind a key, restart the application | The new key survives and the hints show it |
+| Window size | 480 / 600 / 760 | Every screen still fits; the board rescales, nothing overlaps |
+| Full screen | `+` then `-` | Board scales up and returns to the original size |
 
 ---
 
@@ -205,6 +229,7 @@ The tests stay in `com.comp2042` and import from these packages.
 | `Action` | Every keyboard action with its display name, default key and direction |
 | `KeyBindings` | The current key for each action, with reverse lookup for clash detection |
 | `BoardGeometry` | Where the twenty-cell board sits inside a playfield that may be a whole screen; the one place that knows the board rectangle |
+| `RunClock` | The run clock: elapsed time with paused time taken out, driven by an injectable nanosecond source so the arithmetic is testable |
 
 ---
 

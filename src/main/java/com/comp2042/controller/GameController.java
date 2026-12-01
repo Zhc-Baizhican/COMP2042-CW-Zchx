@@ -93,29 +93,9 @@ public class GameController {
         if (gameView.gc == null) {
             return;
         }
-        if (gameView.setTimerText(formatTime(elapsedSeconds()))) {
+        if (gameView.setTimerText(runClock.formatted())) {
             gameView.drawGrid(coin, snek, obstacle, gameView.gc);
         }
-    }
-
-    /**
-     * @return seconds spent in the run so far, not counting paused time
-     */
-    private long elapsedSeconds() {
-        long now = System.nanoTime();
-        long running = now - startNanos - pausedNanos;
-        if (pausedAt != 0) {
-            running -= now - pausedAt;
-        }
-        return Math.max(0, running / 1_000_000_000L);
-    }
-
-    /**
-     * @param seconds elapsed seconds
-     * @return the time as {@code mm:ss}
-     */
-    private static String formatTime(long seconds) {
-        return String.format("%02d:%02d", seconds / 60, seconds % 60);
     }
 
     /**
@@ -144,11 +124,8 @@ public class GameController {
      */
     private final Timeline clock = new Timeline(new KeyFrame(Duration.millis(200), event -> updateTimer()));
 
-    /** When the run started counting, in nanoseconds; 0:00 is the start prompt. */
-    private long startNanos = System.nanoTime();
-    private long pausedNanos = 0;
-    private long pausedAt = 0;
-    private long finalSeconds = -1;
+    /** Counts the run, with paused time taken out. */
+    private final RunClock runClock = new RunClock();
 
     /** Seconds the player waited on the start prompt before pressing a key. */
     private long idleSeconds = 0;
@@ -220,7 +197,7 @@ public class GameController {
         // key press only dismisses the prompt.
         if (!started) {
             started = true;
-            idleSeconds = elapsedSeconds();
+            idleSeconds = runClock.elapsedSeconds();
             gameView.hideStartPrompt();
             if (Hacks.get().isEnabled(Hack.WIN)) {
                 // The run ends the moment it starts, but it still counts as a
@@ -298,14 +275,11 @@ public class GameController {
     private void togglePause() {
         paused = !paused;
         if (paused) {
-            pausedAt = System.nanoTime();
+            runClock.pause();
             animation.stop();
             clock.stop();
         } else {
-            if (pausedAt != 0) {
-                pausedNanos += System.nanoTime() - pausedAt;
-                pausedAt = 0;
-            }
+            runClock.resume();
             animation.play();
             clock.play();
         }
@@ -333,10 +307,7 @@ public class GameController {
 
     /** Puts the run clock back to 0:00 and starts it again. */
     private void resetClock() {
-        startNanos = System.nanoTime();
-        pausedNanos = 0;
-        pausedAt = 0;
-        finalSeconds = -1;
+        runClock.restart();
         idleSeconds = 0;
         gameView.setTimerText("00:00");
         gameView.setEarnedBadges(List.of());
@@ -345,9 +316,7 @@ public class GameController {
 
     /** Freezes the clock; the recorded time is the time of the deciding step. */
     private void finishClock() {
-        if (finalSeconds < 0) {
-            finalSeconds = elapsedSeconds();
-        }
+        runClock.freeze();
         clock.stop();
     }
 
@@ -547,7 +516,7 @@ public class GameController {
         }
 
         String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
-        long seconds = finalSeconds >= 0 ? finalSeconds : elapsedSeconds();
+        long seconds = runClock.elapsedSeconds();
         int length = snek.getBody().size() + 1;
         String hacks = Hacks.get().describeEnabled();
 
@@ -560,7 +529,7 @@ public class GameController {
         }
 
         RunRecord record = new RunRecord(stamp, game.getModeName(), won,
-                game.getScorePoints(), length, hacks, imageName, formatTime(seconds));
+                game.getScorePoints(), length, hacks, imageName, RunClock.format(seconds));
         RunHistory.get().add(record);
     }
 }
