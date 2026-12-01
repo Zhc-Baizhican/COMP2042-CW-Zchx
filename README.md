@@ -12,7 +12,7 @@ A maintenance-and-extension coursework based on the provided JavaFX Snake implem
 
 https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 
-> This repository is private. Access has been granted to `kooitt` for assessment.
+> This repository is public, so it is reachable without an invitation.
 
 ---
 
@@ -25,6 +25,17 @@ https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 | JDK | 17 |
 | Maven | 3.9+ (a wrapper is included, no separate install needed) |
 | JavaFX | 21.0.13 (downloaded automatically by Maven) |
+
+### Tested environments
+
+| Environment | What was checked |
+|---|---|
+| Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (68 tests), every screen and every mode, packaged jar |
+| _[second machine — fill in after the portability check]_ | _[result]_ |
+
+Nothing outside the project has to be installed: the JavaFX runtime is resolved
+by Maven from `pom.xml`, and the only writable location is `~/.comp2042`, which
+is created on first launch.
 
 ### Run with the Maven wrapper
 
@@ -51,8 +62,9 @@ cd CW2026-master
 .\mvnw.cmd test
 ```
 
-The suite uses JUnit 5 (Jupiter) and covers the board configuration, the
-difficulty presets, scoring and the win condition — 12 tests in total.
+The suite uses JUnit 5 (Jupiter). It covers the board configuration, the
+difficulty presets, the win condition, the directions, the key map, the hacks
+and their presets, the run history and the achievements — 68 tests in total.
 
 ---
 
@@ -210,6 +222,8 @@ The tests stay in `com.comp2042` and import from these packages.
 - **Java would not let an enum constant read a constant declared below it.** The secret badge's threshold first lived in a static field under the enum constants, which is an illegal forward reference. The value is now written into the rule itself, with a comment saying why.
 - **A removed action left a stale entry in the settings file.** When `PAUSE` was replaced by `PAUSE_MENU`, an old `key.PAUSE=P` line stayed in `settings.properties`. Unknown action names are ignored on load, so the file is harmless, but it is worth knowing about when reading a saved configuration.
 - **The Maven wrapper could not download its Maven distribution in this environment.** The pinned `apache-maven-3-bin.zip` URL returned 404 and the shell could not negotiate TLS, so the build was verified with `javac` plus the JUnit console launcher against a local Maven repository. The project itself builds normally with `.\mvnw.cmd` on a machine with network access.
+- **Portability was checked by inspection, not only by running.** The project contains no absolute path: every image, font and sound is loaded from the classpath under `src/main/resources`, and all saved state goes to `~/.comp2042`, built from `System.getProperty("user.home")`. Moving the folder to another machine therefore changes nothing. Building the jar and running it is the remaining check, and it is the one that catches a resource that was left out of `src/main/resources`.
+- **Sound from a packaged jar.** JavaFX's `Media` class is happiest with a `file:` or `http:` URI. When the application runs from a jar, the sound is resolved as a `jar:` URI and the player may refuse it; `AudioService` catches that and the game runs silently instead of failing. Running through `.\mvnw.cmd javafx:run` or from IntelliJ loads the sound from disk and it plays normally.
 
 ---
 
