@@ -44,6 +44,9 @@ import java.util.Random;
  * <p>The controller owns no drawing code and no game rules of its own. It asks
  * {@link Game} and {@link Snake} what happened, and tells {@link GameView} what
  * to show, which is what keeps the rules testable without a window.</p>
+ *
+ * <p>Where to look first: {@code step()} for one tick, {@code handle} for input,
+ * {@code recordRun} for what happens when a run ends.</p>
  */
 public class GameController {
 
@@ -137,8 +140,20 @@ public class GameController {
      * from a key press instead, which is what makes the snake wait for input
      * rather than move on its own.</p>
      */
+    /**
+     * One tick of the run: move, decide, react, redraw.
+     *
+     * <p>The order matters and is the same every tick:</p>
+     * <ol>
+     *   <li>a run that is already over stops here, before anything moves;</li>
+     *   <li>the snake takes one step ({@link Snake#move(char)});</li>
+     *   <li>death is handled — the second chance first, then the result;</li>
+     *   <li>a pickup is handled — score, power-up, and the next coin;</li>
+     *   <li>the board and the status text are redrawn.</li>
+     * </ol>
+     */
     private void step() {
-        // A finished run must not keep moving: the timeline would otherwise
+        // (1) A finished run must not keep moving: the timeline would otherwise
         // carry on steering, eating the coin that was never replaced, and
         // scoring points after the game already ended.
         if (snek.getDead() || game.gameWon()) {
@@ -146,12 +161,14 @@ public class GameController {
             return;
         }
 
+        // (2) One cell forward, with every collision rule inside Snake.
         snek.move(currentDirection.toMoveChar());
 
         if (!headLeftBoard && isHeadOffBoard()) {
             headLeftBoard = true;
         }
 
+        // (3) Death: spend the second chance, or end the run and record it.
         if (snek.getDead()) {
             if (tryRespawn()) {
                 return;
@@ -165,6 +182,8 @@ public class GameController {
             return;
         }
 
+        // (4) Pickup: sound, flash, the coin's own effect, points, then either
+        // the win screen or a replacement coin.
         if (snek.ateCoin(coin)) {
             playCoinSound();
             gameView.flashCoin(coin.getPos().x, coin.getPos().y);
@@ -183,6 +202,7 @@ public class GameController {
 
         keyPressed = false;
 
+        // (5) Redraw and refresh the status line.
         gameView.drawGrid(coin, snek, obstacle, gameView.gc);
         gameView.updateStatus(snek, paused);
     }

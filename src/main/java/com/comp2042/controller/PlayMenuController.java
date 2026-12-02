@@ -28,6 +28,10 @@ import javafx.stage.Stage;
  * that hid two of the three modes behind a click, and gave no room to explain
  * what each one does. Here every difficulty is a visible choice with a one-line
  * description, and the game only starts once the player presses Play.</p>
+ *
+ * <p>Where to look first: {@code launchSnake} builds one run — it creates the
+ * model objects, the controller and the scene, and sizes the playfield for the
+ * ghost-board hack.</p>
  */
 public class PlayMenuController {
 

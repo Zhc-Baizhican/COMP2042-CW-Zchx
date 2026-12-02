@@ -12,6 +12,10 @@ import javafx.scene.paint.Color;
  * nothing downstream has to ask "which mode is this" more than necessary. The
  * endless preset is expressed as an unreachable target score, which leaves
  * filling the board as its only win condition.</p>
+ *
+ * <p>Where to look first: the difficulty switch in the constructor decides speed
+ * and target; {@code gameWon()} combines the score target with the board-fill
+ * fallback.</p>
  */
 public class Game {
     private static final double EASY_SPEED = 5.0;

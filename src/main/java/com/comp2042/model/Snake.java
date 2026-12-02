@@ -18,6 +18,10 @@ import java.util.ArrayList;
  * <p>The collision rules live here rather than in the controller because each
  * difficulty and several hacks change them, and this is the only class that
  * knows the snake's coordinates.</p>
+ *
+ * <p>Where to look first: {@code move(char)} holds the four directions and the
+ * wall rules; {@code borderControl()} and {@code hitSelf()} are the two tests
+ * that decide death.</p>
  */
 public class Snake {
     private boolean dead = false;

@@ -56,6 +56,10 @@ import javax.imageio.ImageIO;
  * <p>Everything is positioned from {@link BoardGeometry} in grid cells rather
  * than from the layout, because the playfield can be the whole screen while the
  * board stays twenty cells across.</p>
+ *
+ * <p>Where to look first: {@code drawGrid} draws one frame, {@code drawScore}
+ * paints the score and the clock onto the board, and {@code captureBoard} takes
+ * the picture the history screen shows.</p>
  */
 public class GameView {
 
