@@ -90,6 +90,11 @@ public final class RunHistory {
     public void clear() {
         records.clear();
         save();
+        // A run that never produced a picture leaves no folder to empty; that is
+        // not an error, so the folder is only listed when it exists.
+        if (!Files.isDirectory(shotsDirectory)) {
+            return;
+        }
         try (Stream<Path> files = Files.list(shotsDirectory)) {
             files.forEach(file -> {
                 try {
