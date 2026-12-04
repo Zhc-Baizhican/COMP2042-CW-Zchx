@@ -5,7 +5,11 @@ import com.comp2042.settings.Settings;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
+import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 /**
  * Plays the short sound effects and applies the sound settings.
@@ -39,12 +43,11 @@ public final class AudioService {
 
     private void loadSounds() {
         try {
-            URL url = getClass().getResource(CLIP);
-            if (url == null) {
+            String uri = soundUri();
+            if (uri == null) {
                 System.err.println("Sound resource not found: " + CLIP);
                 return;
             }
-            String uri = url.toExternalForm();
             coinSound = new MediaPlayer(new Media(uri));
             coinSound.setRate(COIN_RATE);
 
@@ -55,6 +58,37 @@ public final class AudioService {
             badgeSound.setRate(BADGE_RATE);
         } catch (Exception e) {
             System.err.println("Sound unavailable: " + CLIP + " (" + e.getMessage() + ")");
+        }
+    }
+
+    /**
+     * Resolves the clip to something {@link Media} accepts.
+     *
+     * <p>Inside a jar the resource URL is a {@code jar:} URL, which JavaFX's
+     * media player refuses; the app then runs silently when it is started from
+     * the packaged jar. Copying the clip next to the temp folder once and
+     * playing it from a {@code file:} URL makes the jar behave like the IDE run.</p>
+     *
+     * @return a URI the media engine can open, or {@code null} when the clip
+     *         cannot be found
+     */
+    private String soundUri() {
+        URL url = getClass().getResource(CLIP);
+        if (url == null) {
+            return null;
+        }
+        if (!"jar".equals(url.getProtocol())) {
+            return url.toExternalForm();
+        }
+        try (InputStream in = url.openStream()) {
+            Path copy = Files.createTempFile("comp2042-coin-", ".wav");
+            copy.toFile().deleteOnExit();
+            Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
+            return copy.toUri().toString();
+        } catch (Exception e) {
+            System.err.println("Could not unpack the sound: " + e.getMessage());
+            // The jar URL still plays nothing, but the game keeps running.
+            return url.toExternalForm();
         }
     }
 
