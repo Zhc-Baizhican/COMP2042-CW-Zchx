@@ -156,12 +156,11 @@ public class Snake {
     }
 
     private boolean borderControl() {
-        // The ghost-board hack removes the border rule entirely: the snake may
-        // walk off the visible board and come back.
-        if (Hacks.get().isEnabled(Hack.OFF_BOARD)) {
-            return false;
-        }
-        return head.getX() < 0 || head.getY() < 0 || head.getX() >= gx || head.getY() >= gy;
+        // Bounds are the playfield, not the painted board. With the ghost-board
+        // hack the playfield is the whole screen (see PlayMenuController), so
+        // the same test keeps the snake on the screen: leaving the twenty-cell
+        // board is allowed, leaving the screen is not.
+        return BoardGeometry.outsidePlayfield((int) head.getX(), (int) head.getY(), gx, gy);
     }
 
     public boolean hitSelf() {

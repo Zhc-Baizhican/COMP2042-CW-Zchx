@@ -30,7 +30,7 @@ https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 
 | Environment | What was checked |
 |---|---|
-| Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (75 tests), every screen and every mode, packaged jar |
+| Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (76 tests), every screen and every mode, packaged jar |
 | A second Windows laptop, JDK 25, no IDE and no Maven | `java -jar snake-javafx.jar` started on its own, played a full run, sound worked |
 
 Nothing outside the project has to be installed: the JavaFX runtime is resolved
@@ -72,13 +72,13 @@ at `Launcher` rather than `Main`, because a jar whose main class extends
 
 The suite uses JUnit 5 (Jupiter). It covers the board configuration, the
 difficulty presets, the win condition, the directions, the key map, the hacks
-and their presets, the run history and the achievements — 75 tests in total.
+and their presets, the run history and the achievements — 76 tests in total.
 
 ---
 
 ## 3. Implemented and Working Properly
 
-**At a glance:** 4 modes · 8 hacks · 6 presets · 15 badges · 75 tests · 38 classes in 7 packages.
+**At a glance:** 4 modes · 8 hacks · 6 presets · 15 badges · 76 tests · 38 classes in 7 packages.
 
 ### 3.1 The game
 
@@ -144,7 +144,7 @@ and their presets, the run history and the achievements — 75 tests in total.
 
 ### 3.8 Verification
 
-- Unit tests (JUnit 5, `src/test/java`) — 75 tests covering `Game`, `Direction`, `KeyBindings`, `Hacks`, the hack presets, the run history, the achievements, the board geometry and the run clock, run with `.\mvnw.cmd test`
+- Unit tests (JUnit 5, `src/test/java`) — 76 tests covering `Game`, `Direction`, `KeyBindings`, `Hacks`, the hack presets, the run history, the achievements, the board geometry and the run clock, run with `.\mvnw.cmd test`
 - The clock arithmetic is tested through an injected nanosecond source, so paused time and freezing are checked without sleeping
 - Every screen and every mode was exercised by hand after each change; the defects that came out of that are listed in section 8
 
@@ -297,6 +297,7 @@ The tests stay in `com.comp2042` and import from these packages.
 - **The Maven wrapper could not download its Maven distribution in this environment.** The pinned `apache-maven-3-bin.zip` URL returned 404 and the shell could not negotiate TLS, so the build was verified with `javac` plus the JUnit console launcher against a local Maven repository. The project itself builds normally with `.\mvnw.cmd` on a machine with network access.
 - **Portability was checked by inspection and by packaging.** The project contains no absolute path: every image, font and sound is loaded from the classpath under `src/main/resources`, and all saved state goes to `~/.comp2042`, built from `System.getProperty("user.home")`. Moving the folder to another machine therefore changes nothing. The packaged jar was also checked to contain all twenty resource files under `resources/views/res` plus the six FXML files and the stylesheet, so the paths the code asks for are the paths that exist inside the jar.
 - **Sound from a packaged jar.** JavaFX's `Media` class refuses a `jar:` URI, so the first packaged jar started silently. `AudioService` now unpacks the clip to a temporary file once and plays it from there, so the jar sounds the same as the IDE run. If the temporary file cannot be written the service falls back to silence rather than failing.
+- **The ghost board had no boundary at all.** `Snake.borderControl()` answered "not outside" whenever the ghost-board hack was on. That was written when the playfield was still twenty cells wide, so it made sense; once the playfield became the whole screen the same line made the snake immortal at the edges and it could walk off the display. The test now asks the playfield, which keeps both behaviours: leaving the painted board is allowed, leaving the screen ends the run.
 - **A jar whose main class extends `Application` will not start.** The first packaging attempt pointed the manifest at `Main`, and `java -jar` refused with "JavaFX runtime components are missing" even though JavaFX was inside the jar: once the toolkit sits on the class path, the launcher insists on the module path. The manifest now points at `Launcher`, a plain class that calls `Application.launch(Main.class, ...)`, which works on both paths.
 - **The jar is platform-specific.** The shade build pulls the JavaFX natives for the operating system it is built on, so a jar produced on Windows will not start on macOS or Linux. `.\mvnw.cmd javafx:run` resolves the correct natives on any platform, which is why the README gives both routes.
 

@@ -50,4 +50,17 @@ class BoardGeometryTest {
         assertTrue(BoardGeometry.onBoard(11, 11, 12, 12));
         assertFalse(BoardGeometry.onBoard(12, 0, 12, 12));
     }
+
+    @Test
+    @DisplayName("the playfield test only fails outside the playfield")
+    void playfieldTestCoversTheWholeArena() {
+        // Inside the playfield but off the painted board: the ghost board allows this.
+        assertFalse(BoardGeometry.outsidePlayfield(0, 0, 68, 43));
+        assertFalse(BoardGeometry.outsidePlayfield(67, 42, 68, 43));
+        // One step past any edge: this is what ends the run.
+        assertTrue(BoardGeometry.outsidePlayfield(-1, 20, 68, 43));
+        assertTrue(BoardGeometry.outsidePlayfield(20, -1, 68, 43));
+        assertTrue(BoardGeometry.outsidePlayfield(68, 20, 68, 43));
+        assertTrue(BoardGeometry.outsidePlayfield(20, 43, 68, 43));
+    }
 }

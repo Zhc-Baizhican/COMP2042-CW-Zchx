@@ -62,4 +62,15 @@ public final class BoardGeometry {
         return x >= left && x < left + columns(playfieldColumns)
                 && y >= top && y < top + rows(playfieldRows);
     }
+
+    /**
+     * @param x                column to test
+     * @param y                row to test
+     * @param playfieldColumns columns in the playfield
+     * @param playfieldRows    rows in the playfield
+     * @return {@code true} when the cell has left the playfield entirely
+     */
+    public static boolean outsidePlayfield(int x, int y, int playfieldColumns, int playfieldRows) {
+        return x < 0 || y < 0 || x >= playfieldColumns || y >= playfieldRows;
+    }
 }
