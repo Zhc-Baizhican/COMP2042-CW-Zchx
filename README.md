@@ -31,6 +31,7 @@ https://github.com/Zhc-Baizhican/COMP2042-CW-Zchx
 | Environment | What was checked |
 |---|---|
 | Windows 11, JDK 17, Maven wrapper 3.9.11 | `.\mvnw.cmd test` (75 tests), every screen and every mode, packaged jar |
+| A second Windows laptop, JDK 25, no IDE and no Maven | `java -jar snake-javafx.jar` started on its own, played a full run, sound worked |
 
 Nothing outside the project has to be installed: the JavaFX runtime is resolved
 by Maven from `pom.xml`, and the only writable location is `~/.comp2042`, which
