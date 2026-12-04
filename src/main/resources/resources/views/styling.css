@@ -536,3 +536,20 @@
 .dark #scoreLabel {
     -fx-background-color: rgba(255, 255, 255, 0.18);
 }
+
+/* Full-size picture over the history list */
+.historyViewer {
+    -fx-background-color: rgba(0, 0, 0, 0.82);
+}
+
+.historyViewerCaption {
+    -fx-text-fill: #f2f5fa;
+    -fx-font-size: 13px;
+    -fx-text-alignment: center;
+    -fx-padding: 0 24 18 24;
+    -fx-wrap-text: true;
+}
+
+.historyShot {
+    -fx-cursor: hand;
+}

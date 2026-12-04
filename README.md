@@ -105,6 +105,7 @@ and their presets, the run history and the achievements — 76 tests in total.
 ### 3.4 History and timing
 
 - History screen listing finished runs newest first, each with a picture of the final board, the mode, the score, the run time, the snake length and the hacks that were on
+- Clicking a picture opens it at full size over the list, with the run's details underneath; a click anywhere or `Escape` closes it again
 - A run clock that starts at 0:00 when the start prompt appears, pauses with the game and freezes when the run ends
 - A best-score line per mode on the main menu, aggregated from the history rather than stored twice
 

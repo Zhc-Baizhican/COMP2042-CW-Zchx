@@ -7,11 +7,13 @@ import com.comp2042.view.ViewManager;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
@@ -33,12 +35,22 @@ public class HistoryController {
     @FXML
     private Label emptyLabel;
 
+    @FXML
+    private StackPane viewer;
+
+    @FXML
+    private ImageView viewerImage;
+
+    @FXML
+    private Label viewerCaption;
+
     private final ViewManager viewManager = Main.getViewManager();
 
     @FXML
     private void initialize() {
         refresh();
         installEscape();
+        viewer.setOnMouseClicked(event -> closeViewer());
     }
 
     private void refresh() {
@@ -94,14 +106,61 @@ public class HistoryController {
         view.setPreserveRatio(true);
         view.getStyleClass().add("historyShot");
 
-        if (record.getImageName() != null && !record.getImageName().isBlank()) {
-            Path path = RunHistory.get().getShotsDirectory().resolve(record.getImageName());
-            File file = path.toFile();
-            if (file.exists()) {
-                view.setImage(new Image(file.toURI().toString(), THUMBNAIL, THUMBNAIL, true, true, true));
-            }
+        File file = shotFile(record);
+        if (file != null) {
+            view.setImage(new Image(file.toURI().toString(), THUMBNAIL, THUMBNAIL, true, true, true));
+            // Clicking the picture opens it at full size.
+            view.setCursor(Cursor.HAND);
+            view.setOnMouseClicked(event -> openViewer(record, file));
         }
         return view;
+    }
+
+    /**
+     * @param record a finished run
+     * @return the picture of that run, or {@code null} when it has none
+     */
+    private File shotFile(RunRecord record) {
+        if (record.getImageName() == null || record.getImageName().isBlank()) {
+            return null;
+        }
+        Path path = RunHistory.get().getShotsDirectory().resolve(record.getImageName());
+        File file = path.toFile();
+        return file.exists() ? file : null;
+    }
+
+    /**
+     * Shows the whole picture over the list, scaled to fit the window.
+     *
+     * @param record the run whose picture is shown
+     * @param file   the stored PNG
+     */
+    private void openViewer(RunRecord record, File file) {
+        Image full = new Image(file.toURI().toString());
+        viewerImage.setImage(full);
+
+        double room = viewer.getWidth() > 0 ? viewer.getWidth() : 600;
+        double height = viewer.getHeight() > 0 ? viewer.getHeight() : 600;
+        double scale = Math.min((room - 80) / Math.max(1, full.getWidth()),
+                (height - 140) / Math.max(1, full.getHeight()));
+        scale = Math.min(scale, 2.5);
+        viewerImage.setFitWidth(full.getWidth() * scale);
+        viewerImage.setFitHeight(full.getHeight() * scale);
+
+        viewerCaption.setText(record.getResult() + "  ·  " + record.getMode()
+                + "  ·  score " + record.getScore()
+                + "  ·  " + record.getDuration()
+                + "  ·  " + record.getTimestamp()
+                + "\nclick anywhere or press Escape to close");
+
+        viewer.setVisible(true);
+        viewer.toFront();
+    }
+
+    /** Hides the full-size picture again. */
+    private void closeViewer() {
+        viewer.setVisible(false);
+        viewerImage.setImage(null);
     }
 
     @FXML
@@ -115,13 +174,17 @@ public class HistoryController {
         viewManager.showMenu();
     }
 
-    /** Escape leaves the history, like the Back button. */
+    /** Escape closes the full-size picture first, then leaves the history. */
     private void installEscape() {
         Platform.runLater(() -> {
             if (entryList.getScene() != null) {
                 entryList.getScene().setOnKeyPressed(event -> {
                     if (event.getCode() == KeyCode.ESCAPE) {
-                        handleBack();
+                        if (viewer.isVisible()) {
+                            closeViewer();
+                        } else {
+                            handleBack();
+                        }
                     }
                 });
             }
