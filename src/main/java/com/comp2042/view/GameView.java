@@ -694,31 +694,63 @@ public class GameView {
     }
 
     /**
-     * Saves a picture of the painted board, for the run history.
+     * Saves a picture of the board as the run ended, for the run history.
      *
-     * <p>Only the board is captured: in ghost-board mode the canvas is as large
-     * as the screen, and a screenshot of the whole desktop would be useless.</p>
+     * <p>The crop starts at the painted board and grows to take in the snake, so
+     * a ghost-board run — where the snake is usually outside the twenty cells —
+     * still shows where it died instead of an empty board.</p>
      *
      * @param file where the PNG should be written
+     * @param snek the snake of the finished run
      * @return {@code true} when the file was written
      */
-    public boolean captureBoard(java.io.File file) {
+    public boolean captureBoard(java.io.File file, Snake snek) {
         if (gridCanvas == null) {
             return false;
         }
-        int size = (int) Math.round(boardPixels()) + 1;
-        if (size <= 1) {
+        double boardSize = boardPixels();
+        if (boardSize <= 1) {
             return false;
         }
+
+        double cellPixels = game.getMultiplier() * fullScale;
+        double left = boardOriginX();
+        double top = boardOriginY();
+        double right = left + boardSize;
+        double bottom = top + boardSize;
+
+        if (snek != null) {
+            for (java.awt.Point cell : snek.getBody()) {
+                double x = gridOriginX() + cell.x * cellPixels;
+                double y = gridOriginY() + cell.y * cellPixels;
+                left = Math.min(left, x);
+                top = Math.min(top, y);
+                right = Math.max(right, x + cellPixels);
+                bottom = Math.max(bottom, y + cellPixels);
+            }
+        }
+
+        left = Math.max(0, left);
+        top = Math.max(0, top);
+        right = Math.min(gridCanvas.getWidth(), right);
+        bottom = Math.min(gridCanvas.getHeight(), bottom);
+
+        int width = (int) Math.round(right - left);
+        int height = (int) Math.round(bottom - top);
+        if (width <= 1 || height <= 1) {
+            return false;
+        }
+
         SnapshotParameters params = new SnapshotParameters();
-        params.setViewport(new Rectangle2D(boardOriginX(), boardOriginY(), size, size));
-        WritableImage image = new WritableImage(size, size);
+        params.setViewport(new Rectangle2D(left, top, width, height));
+        params.setFill(game.getColor());
+        WritableImage image = new WritableImage(width, height);
         gridCanvas.snapshot(params, image);
 
-        BufferedImage buffered = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage buffered = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         PixelReader reader = image.getPixelReader();
-        for (int y = 0; y < size; y++) {
-            for (int x = 0; x < size; x++) {
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) {
                 buffered.setRGB(x, y, reader.getArgb(x, y));
             }
         }

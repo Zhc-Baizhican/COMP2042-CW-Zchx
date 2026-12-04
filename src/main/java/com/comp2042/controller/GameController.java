@@ -531,7 +531,7 @@ public class GameController {
         String imageName = "";
         Path shot = Paths.get(RunHistory.get().getShotsDirectory().toString(),
                 "run-" + System.currentTimeMillis() + ".png");
-        if (gameView.captureBoard(shot.toFile())) {
+        if (gameView.captureBoard(shot.toFile(), snek)) {
             imageName = shot.getFileName().toString();
         }
 
